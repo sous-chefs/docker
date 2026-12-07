@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   release:
-    uses: sous-chefs/.github/.github/workflows/release-cookbook.yml@9.0.1
+    uses: sous-chefs/.github/.github/workflows/release-cookbook.yml@v9.0.3
     with:
       publish_oci: true
     secrets:
