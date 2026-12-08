@@ -11,6 +11,6 @@ name: conventional-commits
 
 jobs:
   conventional-commits:
-    uses: sous-chefs/.github/.github/workflows/conventional-commits.yml@9.0.1
+    uses: sous-chefs/.github/.github/workflows/conventional-commits.yml@v9.0.3
     permissions:
       pull-requests: read
