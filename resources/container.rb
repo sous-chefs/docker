@@ -435,6 +435,14 @@ load_current_value do |new_resource|
     public_send(property_name, value) if respond_to?(property_name)
   end
 
+  gpu_request = Array(container.info['HostConfig']['DeviceRequests']).find do |request|
+    Array(request['Capabilities']).flatten.include?('gpu')
+  end
+  if gpu_request
+    gpus gpu_selection(gpu_request)
+    gpu_driver gpu_request['Driver'] if gpu_request['Driver']
+  end
+
   # load container specific labels (without engine/image ones)
   load_container_labels
 
@@ -576,11 +584,9 @@ action :create do
 
       # Store the state of the options and create the container
       new_resource.create_options = config
-      config['HostConfig']['DeviceRequests'] = [{
-        'Driver' => new_resource.gpu_driver,
-        'Count' => -1, # -1 means no limit
-        'Capabilities' => [['gpu']],
-      }] if new_resource.gpus == 'all'
+      if new_resource.gpus
+        config['HostConfig']['DeviceRequests'] = [gpu_device_request(new_resource.gpus, new_resource.gpu_driver)]
+      end
 
       Docker::Container.create(config, connection)
     end
@@ -700,6 +706,10 @@ action_class do
   include DockerCookbook::DockerHelpers::Container
 
   def validate_container_create
+    if new_resource.gpus && !new_resource.gpus.match?(/\A(?:all|device=[^,\s]+(?:,[^,\s]+)*)\z/)
+      raise Chef::Exceptions::ValidationFailed, 'gpus must be all or device=<id>[,<id>...]'
+    end
+
     if new_resource.property_is_set?(:restart_policy) &&
        new_resource.restart_policy != 'no' &&
        new_resource.restart_policy != 'always' &&

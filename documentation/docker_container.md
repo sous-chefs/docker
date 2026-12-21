@@ -107,7 +107,7 @@ Most `docker_container` properties are the `snake_case` version of the `CamelCas
 
 ### GPU Support
 
-- `gpus` - GPU devices to add to the container. Use 'all' to pass all GPUs.
+- `gpus` - GPU devices to add to the container. Use 'all' to pass all GPUs or 'device=0,2' to select specific GPUs.
 - `gpu_driver` - GPU driver to use. Defaults to 'nvidia'.
 
 ## Examples
