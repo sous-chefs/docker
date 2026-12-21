@@ -5,6 +5,13 @@ This file is used to list changes made in each version of the docker cookbook.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [12.1.1](https://github.com/sous-chefs/docker/compare/v12.1.0...v12.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* preserve GPU device requests across container converges ([a85dd59](https://github.com/sous-chefs/docker/commit/a85dd59999d2c31eaac3602da160d9fe9248c2f1)), refs [#1303](https://github.com/sous-chefs/docker/issues/1303)
+
 ## [12.1.0](https://github.com/sous-chefs/docker/compare/v12.0.2...v12.1.0) (2026-12-08)
 
 
