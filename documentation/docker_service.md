@@ -58,8 +58,8 @@ The service management strategy is automatically chosen based on the platform bu
 - `fixed_cidr_v6` - IPv6 subnet for fixed IPs
 - `ip` - Default IP for container binding (IPv4/IPv6)
 - `ip_forward` - Enable IP forwarding
-- `ipv4_forward` - Enable net.ipv4.ip_forward (default: true)
-- `ipv6_forward` - Enable net.ipv6.ip_forward (default: true)
+- `ipv4_forward` - Enable IPv4 forwarding (default true). Set to false to leave the kernel setting unchanged.
+- `ipv6_forward` - Enable IPv6 forwarding when supported by the kernel (default true). Set to false to leave the kernel setting unchanged.
 - `ip_masq` - Enable IP masquerading
 - `iptables` - Enable iptables rules
 - `ip6tables` - Enable ip6tables rules

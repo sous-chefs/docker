@@ -14,24 +14,24 @@ action :start do
     command '/sbin/sysctl net.ipv4.conf.all.forwarding=1'
     not_if '/sbin/sysctl -q -n net.ipv4.conf.all.forwarding | grep ^1$'
     action :run
-  end
+  end if new_resource.ipv4_forward
 
   # enable ipv6 forwarding
   execute 'enable net.ipv6.conf.all.forwarding' do
     command '/sbin/sysctl net.ipv6.conf.all.forwarding=1'
     not_if '/sbin/sysctl -q -n net.ipv6.conf.all.forwarding | grep ^1$'
     action :run
-  end
+  end if new_resource.ipv6_forward && ::File.exist?('/proc/sys/net/ipv6/conf/all/forwarding')
 
   # Go doesn't support detaching processes natively, so we have
   # to manually fork it from the shell with &
   # https://github.com/docker/docker/issues/2758
-  bash "start docker #{name}" do
-    code "#{docker_daemon_cmd} >> #{logfile} 2>&1 &"
-    environment 'HTTP_PROXY' => http_proxy,
-                'HTTPS_PROXY' => https_proxy,
-                'NO_PROXY' => no_proxy,
-                'TMPDIR' => tmpdir
+  bash "start docker #{new_resource.name}" do
+    code "#{docker_daemon_cmd} >> #{new_resource.logfile} 2>&1 &"
+    environment 'HTTP_PROXY' => new_resource.http_proxy,
+                'HTTPS_PROXY' => new_resource.https_proxy,
+                'NO_PROXY' => new_resource.no_proxy,
+                'TMPDIR' => new_resource.tmpdir
     not_if "ps -ef | grep -v grep | grep #{Shellwords.escape(docker_daemon_cmd)}"
     action :run
   end
@@ -44,8 +44,8 @@ action :start do
 end
 
 action :stop do
-  execute "stop docker #{name}" do
-    command "kill `cat #{pidfile}` && while [ -e #{pidfile} ]; do sleep 1; done"
+  execute "stop docker #{new_resource.name}" do
+    command "kill `cat #{new_resource.pidfile}` && while [ -e #{new_resource.pidfile} ]; do sleep 1; done"
     timeout 10
     only_if "#{docker_cmd} ps | head -n 1 | grep ^CONTAINER"
   end

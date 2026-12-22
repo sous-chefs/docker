@@ -30,7 +30,7 @@ Requires=docker.socket
 [Service]
 Type=notify
 ExecStartPre=/sbin/sysctl -w net.ipv4.ip_forward=1
-ExecStartPre=/sbin/sysctl -w net.ipv6.conf.all.forwarding=1
+ExecStartPre=/sbin/sysctl -e -w net.ipv6.conf.all.forwarding=1
 # the default is not to use systemd for cgroups because the delegate issues still
 # exists and systemd currently does not support the cgroup feature set required
 # for containers run by docker
@@ -142,7 +142,7 @@ Requires=docker.socket
 [Service]
 Type=notify
 ExecStartPre=/sbin/sysctl -w net.ipv4.ip_forward=1
-ExecStartPre=/sbin/sysctl -w net.ipv6.conf.all.forwarding=1
+ExecStartPre=/sbin/sysctl -e -w net.ipv6.conf.all.forwarding=1
 # the default is not to use systemd for cgroups because the delegate issues still
 # exists and systemd currently does not support the cgroup feature set required
 # for containers run by docker
