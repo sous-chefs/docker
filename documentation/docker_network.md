@@ -12,10 +12,12 @@ The `docker_network` resource is responsible for managing Docker named networks.
 ## Properties
 
 - `aux_address` - Auxiliary addresses for the network. Ex: `['a=192.168.1.5', 'b=192.168.1.6']`
-- `container` - Container-id/name to be connected/disconnected to/from the network. Used only by `:connect` and `:disconnect` actions
+- `container` - Full container ID or name to be connected/disconnected to/from the network. Used only by `:connect` and `:disconnect` actions
 - `driver` - The network driver to use. Defaults to `bridge`, other options include `overlay`.
 - `enable_ipv6` - Enable IPv6 on the network. Ex: true
-- `gateway` - Specify the gateway(s) for the network. Ex: `192.168.0.1`
+- `gateway` - Specify gateways within the declared subnets. Invalid IPAM settings are checked before replacing an existing network. Ex: `192.168.0.1`
+- `host` - Docker endpoint for network lookup and creation. Defaults to `DOCKER_HOST` or the local daemon.
+- `ipam_driver` - IP address management driver. Can be set without specifying a subnet.
 - `ip_range` - Specify a range of IPs to allocate for containers. Ex: `192.168.1.0/24`
 - `subnet` - Specify the subnet(s) for the network. Ex: `192.168.0.0/16`
 
