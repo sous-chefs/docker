@@ -8,6 +8,7 @@ provides :docker_network
 
 require 'ipaddress'
 
+property :attachable, [true, false]
 property :auxiliary_addresses, [String, Array, nil], coerce: proc { |v| coerce_auxiliary_addresses(v) }
 property :container, String, desired_state: false
 property :driver, String
@@ -19,6 +20,7 @@ property :id, String
 property :internal, [true, false]
 property :ip_range, [String, Array, nil], coerce: proc { |v| coerce_ip_range(v) }
 property :ipam_driver, String
+property :labels, DockerLabelsType
 property :network, Docker::Network, desired_state: false
 property :network_name, String, name_property: true
 property :subnet, [String, Array, nil], coerce: proc { |v| coerce_subnet(v) }
@@ -98,6 +100,8 @@ load_current_value do
   ip_range ip_range_ray
   subnet subnet_ray
 
+  attachable network.info['Attachable'] unless network.info['Attachable'].nil?
+  labels network.info['Labels'] || {}
   ipam_driver network.info['IPAM']['Driver']
   driver network.info['Driver']
   driver_opts network.info['Options']
@@ -108,6 +112,8 @@ end
 action :create do
   converge_if_changed do
     options = {}
+    options['Attachable'] = new_resource.attachable if property_is_set?(:attachable)
+    options['Labels'] = new_resource.labels if property_is_set?(:labels)
     options['Driver'] = new_resource.driver if new_resource.driver
     options['Options'] = new_resource.driver_opts if new_resource.driver_opts
     config = consolidate_ipam(new_resource.subnet, new_resource.ip_range, new_resource.gateway, new_resource.aux_address)

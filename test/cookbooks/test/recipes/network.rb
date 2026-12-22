@@ -19,6 +19,7 @@ end
 
 # defaults
 docker_network 'network_a' do
+  labels 'team' => 'web'
   action :create
 end
 

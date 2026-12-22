@@ -22,6 +22,7 @@ end
 #######
 
 docker_volume 'hello' do
+  labels 'team' => 'web'
   action :create
 end
 

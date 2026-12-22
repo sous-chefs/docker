@@ -1,6 +1,6 @@
 # docker_network
 
-The `docker_network` resource is responsible for managing Docker named networks. Usage of `overlay` driver requires the `docker_service` to be configured to use a distributed key/value store like `etcd`, `consul`, or `zookeeper`.
+The `docker_network` resource is responsible for managing Docker named networks. Create overlay networks on a Docker Swarm manager.
 
 ## Actions
 
@@ -11,6 +11,8 @@ The `docker_network` resource is responsible for managing Docker named networks.
 
 ## Properties
 
+- `attachable` - Set to `true` to allow standalone containers to join a swarm overlay network.
+- `labels` - Hash of string names and values. Changing managed labels or attachability replaces the network. Omit these properties to leave them unmanaged.
 - `aux_address` - Auxiliary addresses for the network. Ex: `['a=192.168.1.5', 'b=192.168.1.6']`
 - `container` - Full container ID or name to be connected/disconnected to/from the network. Used only by `:connect` and `:disconnect` actions
 - `driver` - The network driver to use. Defaults to `bridge`, other options include `overlay`.
@@ -28,6 +30,8 @@ Create a network and use it in a container
 ```ruby
 docker_network 'network_g' do
   driver 'overlay'
+  attachable true
+  labels 'team' => 'web'
   subnet ['192.168.0.0/16', '192.170.0.0/16']
   gateway ['192.168.0.100', '192.170.0.100']
   ip_range '192.168.1.0/24'

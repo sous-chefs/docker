@@ -12,6 +12,11 @@ swarm_manager = command("docker info --format '{{ .Swarm.ControlAvailable }}'").
 # network_a
 ###########
 
+describe command('docker network inspect -f "{{ .Labels.team }}" network_a') do
+  its(:exit_status) { should eq 0 }
+  its(:stdout) { should eq "web\n" }
+end
+
 describe command("docker network ls -qf 'name=network_a$'") do
   its(:exit_status) { should eq 0 }
   its(:stdout) { should_not be_empty }
