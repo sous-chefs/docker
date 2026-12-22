@@ -61,7 +61,7 @@ end
 
 ## Notes
 
-- This resource enables IPv4 and IPv6 forwarding using sysctl
+- By default the resource enables IPv4 forwarding and, when available, IPv6 forwarding using sysctl. Set `ipv4_forward` or `ipv6_forward` to false to leave that kernel setting unchanged.
 - The Docker daemon is started as a background process using bash
 - A wait script is created to ensure the daemon is ready before proceeding
 - The stop action uses a timeout of 10 seconds when stopping the daemon
