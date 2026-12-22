@@ -194,7 +194,8 @@ def coerce_ulimits(v)
   return v if v.nil?
   Array(v).map do |u|
     u = "#{u['Name']}=#{u['Soft']}:#{u['Hard']}" if u.is_a?(Hash)
-    u
+    name, soft, hard = u.split(/[=:]/, 3)
+    "#{name}=#{soft}:#{hard || soft}"
   end
 end
 
@@ -427,7 +428,12 @@ load_current_value do |new_resource|
       value = (value / (10**9)).to_i
     when 'NetworkMode'
       property_name = 'network_mode'
-      value = normalize_container_network_mode(value)
+      # Docker reports the full ID even when the recipe specifies a name.
+      if value.start_with?('container:') && value == new_resource.normalize_container_network_mode(new_resource.network_mode)
+        value = new_resource.network_mode
+      elsif value == 'default'
+        value = 'bridge'
+      end
     else
       property_name = to_snake_case(key)
     end
@@ -451,7 +457,8 @@ load_current_value do |new_resource|
   restart_maximum_retry_count container.info['HostConfig']['RestartPolicy']['MaximumRetryCount']
   volumes_binds container.info['HostConfig']['Binds']
   ro_rootfs container.info['HostConfig']['ReadonlyRootfs']
-  ip_address ip_address_from_container_networks(container) unless ip_address_from_container_networks(container).nil?
+  address = ip_address_from_container_networks(container, network_mode)
+  ip_address address if address
   health_check container.info['Config']['Healthcheck']
 end
 
@@ -491,6 +498,7 @@ end
 action :create do
   validate_container_create
 
+  mode = new_resource.normalize_container_network_mode(new_resource.network_mode)
   converge_if_changed do
     action_delete
 
@@ -539,7 +547,7 @@ action :create do
           'MemorySwappiness' => new_resource.memory_swappiness,
           'MemoryReservation' => new_resource.memory_reservation,
           'NanoCpus' => new_resource.cpus,
-          'NetworkMode' => normalize_container_network_mode(new_resource.network_mode),
+          'NetworkMode' => mode,
           'OomKillDisable' => new_resource.oom_kill_disable,
           'OomScoreAdj' => new_resource.oom_score_adj,
           'Privileged' => new_resource.privileged,
@@ -563,19 +571,16 @@ action :create do
           'VolumeDriver' => new_resource.volume_driver,
         },
       }
-      net_config = {
-        'NetworkingConfig' => {
+      unless mode.start_with?('container:')
+        config['NetworkingConfig'] = {
           'EndpointsConfig' => {
-            new_resource.network_mode => {
-              'IPAMConfig' => {
-                'IPv4Address' => new_resource.ip_address,
-              },
+            mode => {
+              'IPAMConfig' => { 'IPv4Address' => new_resource.ip_address },
               'Aliases' => new_resource.network_aliases,
             },
           },
-        },
-      } if new_resource.network_mode
-      config.merge! net_config
+        }
+      end
 
       # Swappiness is not supported in windows and with cgroupv2
       if platform?('windows') || cgroupv2?
@@ -782,23 +787,5 @@ action_class do
 
   def read_env_file
     new_resource.env_file.map { |f| ::File.readlines(f).map(&:strip) }.flatten
-  end
-
-  def normalize_container_network_mode(value)
-    if value.is_a?(String) && value.start_with?('container:')
-      # Use the network helper method for container network mode
-      DockerCookbook::DockerHelpers::Network.normalize_container_network_mode(value)
-    else
-      case value
-      when 'host'
-        'host'
-      when 'none'
-        'none'
-      when 'default'
-        'bridge'
-      else
-        value
-      end
-    end
   end
 end
