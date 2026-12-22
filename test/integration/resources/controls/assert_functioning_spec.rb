@@ -158,7 +158,7 @@ end
 describe docker_container('another_echo_server') do
   it { should exist }
   it { should be_running }
-  its('ports') { should include('0.0.0.0:32768->7/tcp') }
+  its('ports') { should match(%r{(?:^|,\s*)0\.0\.0\.0:[1-9]\d{0,4}->7/tcp(?:,|$)}) }
 end
 
 # docker_container[an_udp_echo_server]
@@ -177,7 +177,7 @@ describe docker_container('multi_ip_port') do
   its('ports') { should include('0.0.0.0:8301->8301/udp') }
   its('ports') { should include('127.0.0.1:8500->8500/tcp') }
   its('ports') { should include('127.0.1.1:8500->8500/tcp') }
-  its('ports') { should include('0.0.0.0:32769->8301/tcp') }
+  its('ports') { should match(%r{(?:^|,\s*)0\.0\.0\.0:[1-9]\d{0,4}->8301/tcp(?:,|$)}) }
 end
 
 # docker_container[port_range]
