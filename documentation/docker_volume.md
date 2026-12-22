@@ -12,6 +12,7 @@ The `docker_volume` resource is responsible for managing Docker named volumes.
 
 - `driver` - Name of the volume driver to use. Only used for `:create`.
 - `host`
+- `labels` - Hash of string names and values applied at creation. Existing volumes are left intact when labels change.
 - `opts` - Options to pass to the volume driver. Only used for `:create`.
 - `volume`
 - `volume_name` - Name of the volume to operate on (defaults to the resource name).
@@ -22,6 +23,7 @@ Create a volume named 'hello'
 
 ```ruby
 docker_volume 'hello' do
+  labels 'team' => 'web'
   action :create
 end
 

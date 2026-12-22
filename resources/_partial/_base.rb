@@ -77,6 +77,11 @@ PartialHashType = property_type(
   coerce: proc { |v| v.nil? ? nil : PartialHash[v] }
 ) unless defined?(PartialHashType)
 
+DockerLabelsType = property_type(
+  is: Hash,
+  callbacks: { 'must have string keys and values' => proc { |labels| labels.all? { |k, v| k.is_a?(String) && v.is_a?(String) } } }
+) unless defined?(DockerLabelsType)
+
 property :api_retries, Integer,
           default: 3,
           desired_state: false

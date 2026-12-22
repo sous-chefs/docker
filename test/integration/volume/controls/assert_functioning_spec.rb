@@ -19,6 +19,11 @@ end
 # hello
 #######
 
+describe command('docker volume inspect -f "{{ .Labels.team }}" hello') do
+  its(:exit_status) { should eq 0 }
+  its(:stdout) { should eq "web\n" }
+end
+
 describe command('docker volume ls -q') do
   its(:exit_status) { should eq 0 }
   its(:stdout) { should match(/^hello$/) }

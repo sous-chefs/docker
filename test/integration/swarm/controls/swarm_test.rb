@@ -51,6 +51,16 @@ control 'docker-swarm-3' do
   title 'Docker Swarm Network'
   desc 'Verify swarm networking is configured correctly'
 
+  describe command('docker network inspect -f "{{ .Attachable }}" shared_overlay') do
+    its(:exit_status) { should eq 0 }
+    its(:stdout) { should eq "true\n" }
+  end
+
+  describe command('docker inspect -f "{{ .NetworkSettings.Networks.shared_overlay.IPAddress }}" overlay_client') do
+    its(:exit_status) { should eq 0 }
+    its(:stdout) { should match(/^\d+\.\d+\.\d+\.\d+$/) }
+  end
+
   describe command('docker network ls --filter driver=overlay --format "{{.Name}}"') do
     its('exit_status') { should eq 0 }
     its('stdout') { should match(/ingress/) }
