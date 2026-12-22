@@ -6,6 +6,11 @@ describe 'test::container' do
   cached(:chef_run) { ChefSpec::SoloRunner.new(platform: 'ubuntu', version: '18.04').converge(described_recipe) }
 
   before do
+    # Keep the simulated Ubuntu node independent of the workstation running ChefSpec.
+    allow(File).to receive(:exist?).and_call_original
+    %w(/opt/cinc-workstation /opt/cinc).each do |path|
+      allow(File).to receive(:exist?).with(path).and_return(false)
+    end
     stub_command("[ ! -z `docker ps -qaf 'name=busybox_ls$'` ]").and_return(false)
     stub_command("[ ! -z `docker ps -qaf 'name=bill$'` ]").and_return(false)
     stub_command("[ ! -z `docker ps -qaf 'name=hammer_time$'` ]").and_return(false)
