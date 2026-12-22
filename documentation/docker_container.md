@@ -57,6 +57,7 @@ Most `docker_container` properties are the `snake_case` version of the `CamelCas
   - `host` - Use the host's network stack inside the container
   - `container:<name|id>` - Use another container's network stack
   - `none` - No networking
+- `ulimits` - An array of limits such as `nofile=1024` (sets both limits) or `nofile=1024:2048` (soft and hard limits).
 - `network_disabled` - Boolean to disable networking. Defaults to `false`.
 - `network_aliases` - Adds network-scoped alias for the container in form `['alias-1', 'alias-2']`.
 - `hostname` - The hostname for the container.
@@ -64,7 +65,7 @@ Most `docker_container` properties are the `snake_case` version of the `CamelCas
 - `dns` - An array of DNS servers the container will use for name resolution.
 - `dns_search` - An array of domains the container will search for name resolution.
 - `mac_address` - The mac address for the container to use.
-- `ip_address` - Container IPv4 address (e.g. 172.30.100.104)
+- `ip_address` - Static IPv4 address on the network selected by `network_mode` (e.g. 172.30.100.104)
 
 ### Security and Resource Constraints
 

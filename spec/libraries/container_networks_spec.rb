@@ -49,6 +49,15 @@ describe 'docker_container' do
         }
       end
 
+      it 'reads the configured endpoint independently of network order' do
+        networks = options['NetworkSettings']['Networks']
+        networks['app'] = { 'IPAMConfig' => { 'IPv4Address' => '10.1.0.2' } }
+        expect(ip_address_from_container_networks(subject, 'app')).to eq('10.1.0.2')
+        expect(ip_address_from_container_networks(subject, 'missing')).to be_nil
+        networks['bridge']['IPAMConfig'] = nil
+        expect(ip_address_from_container_networks(subject, 'app')).to eq('10.1.0.2')
+      end
+
       it 'gets ip_address' do
         actual = ip_address_from_container_networks(subject)
         expect(actual).to eq(ip_address)
