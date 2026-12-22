@@ -17,7 +17,7 @@ The `docker_exec` resource allows you to execute commands inside of a running co
 
 - `host` - Docker daemon socket to connect to (default: ENV['DOCKER_HOST'])
 - `timeout` - Seconds to wait for the command to complete (default: 60)
-- `returns` - Expected return value(s) for the command (default: [0]). Can be a single integer or array of accepted values.
+- `returns` - Expected return value(s) for the command (default: [0]). Can be a single integer or array of accepted values. Failures report the accepted values and the actual exit code.
 
 ## Examples
 

@@ -23,7 +23,7 @@ action :run do
     Chef::Log.trace(stdout)
     Chef::Log.trace(stderr)
     unless new_resource.returns.include?(exit_code)
-      raise "Expected process to exit with 0, but received #{exit_code}"
+      raise "Expected process to exit with #{new_resource.returns.join(' or ')}, but received #{exit_code}"
     end
   end
 end

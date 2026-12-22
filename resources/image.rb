@@ -71,8 +71,9 @@ action :remove do
 end
 
 action :save do
-  converge_by "Save image #{image_identifier}" do
-    save_image
+  target = new_resource.property_is_set?(:tag) ? image_identifier : new_resource.repo
+  converge_by "Save image #{target}" do
+    save_image(target)
   end
 end
 
@@ -174,9 +175,9 @@ action_class do
     end
   end
 
-  def save_image
+  def save_image(target)
     with_retries do
-      Docker::Image.save(new_resource.repo, new_resource.destination, connection)
+      Docker::Image.save(target, new_resource.destination, connection)
     end
   end
 

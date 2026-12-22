@@ -8,7 +8,7 @@ The `docker_image` is responsible for managing Docker image pulls, builds, and d
 - `:pull_if_missing` - Pulls an image from the registry, only if it missing
 - `:build` - Builds an image from a Dockerfile, directory, or tarball
 - `:build_if_missing` - Same build, but only if it is missing
-- `:save` - Exports an image to a tarball at `destination`
+- `:save` - Exports the selected tag or digest to a tarball at `destination`. Omit `tag` to export all local tags of the repository.
 - `:import` - Imports an image from a tarball at `destination`
 - `:remove` - Removes (untags) an image
 - `:push` - Pushes an image to the registry
