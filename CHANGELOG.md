@@ -5,6 +5,21 @@ This file is used to list changes made in each version of the docker cookbook.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [12.2.0](https://github.com/sous-chefs/docker/compare/v12.1.1...v12.2.0) (2026-12-22)
+
+
+### Features
+
+* support attachable overlays and network and volume labels ([#1360](https://github.com/sous-chefs/docker/issues/1360)) ([30bff8d](https://github.com/sous-chefs/docker/commit/30bff8d7ae45c6d0bce44ab703a8df4ac0effc95))
+
+
+### Bug Fixes
+
+* resolve container networks and single ulimits ([#1358](https://github.com/sous-chefs/docker/issues/1358)) ([b1b4cad](https://github.com/sous-chefs/docker/commit/b1b4cadd4fad98e04da33d41da6a40033c7f026f))
+* respect Docker forwarding settings without IPv6 ([#1357](https://github.com/sous-chefs/docker/issues/1357)) ([a56dd8d](https://github.com/sous-chefs/docker/commit/a56dd8d6c2bdb4dcb190bf4004e76df44a07a81e))
+* respect image export tags and exec return codes ([#1355](https://github.com/sous-chefs/docker/issues/1355)) ([6395f01](https://github.com/sous-chefs/docker/commit/6395f01c0fcd4f3f8b3209d3f0ec9ba0ddec5278))
+* validate Docker networks before replacement ([#1356](https://github.com/sous-chefs/docker/issues/1356)) ([cf36974](https://github.com/sous-chefs/docker/commit/cf3697422dbfd127eecd432dde066896ddf3cc36))
+
 ## [12.1.1](https://github.com/sous-chefs/docker/compare/v12.1.0...v12.1.1) (2026-12-21)
 
 
