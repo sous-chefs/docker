@@ -98,6 +98,7 @@ load_current_value do
   ip_range ip_range_ray
   subnet subnet_ray
 
+  ipam_driver network.info['IPAM']['Driver']
   driver network.info['Driver']
   driver_opts network.info['Options']
   internal network.info['Internal']
@@ -106,18 +107,21 @@ end
 
 action :create do
   converge_if_changed do
+    options = {}
+    options['Driver'] = new_resource.driver if new_resource.driver
+    options['Options'] = new_resource.driver_opts if new_resource.driver_opts
+    config = consolidate_ipam(new_resource.subnet, new_resource.ip_range, new_resource.gateway, new_resource.aux_address)
+    ipam = {}
+    ipam['Config'] = config unless config.empty?
+    ipam['Driver'] = new_resource.ipam_driver if new_resource.ipam_driver
+    options['IPAM'] = ipam unless ipam.empty?
+    options['EnableIPv6'] = new_resource.enable_ipv6 if new_resource.enable_ipv6
+    options['Internal'] = new_resource.internal if new_resource.internal
+
     action_delete
 
     with_retries do
-      options = {}
-      options['Driver'] = new_resource.driver if new_resource.driver
-      options['Options'] = new_resource.driver_opts if new_resource.driver_opts
-      ipam_options = consolidate_ipam(new_resource.subnet, new_resource.ip_range, new_resource.gateway, new_resource.aux_address)
-      options['IPAM'] = { 'Config' => ipam_options } unless ipam_options.empty?
-      options['IPAM']['Driver'] = new_resource.ipam_driver if new_resource.ipam_driver
-      options['EnableIPv6'] = new_resource.enable_ipv6 if new_resource.enable_ipv6
-      options['Internal'] = new_resource.internal if new_resource.internal
-      Docker::Network.create(new_resource.network_name, options)
+      Docker::Network.create(new_resource.network_name, options, connection)
     end
   end
 end
@@ -141,7 +145,7 @@ action :connect do
   end
 
   if current_resource
-    container_info = current_resource.network.info['Containers'].values.find { |c| c['Name'] == new_resource.container }
+    container_info = attached_container
 
     unless container_info.nil?
       # check whether we must disconnect the container first to correct its IP
@@ -187,8 +191,7 @@ action :disconnect do
   end
 
   if current_resource
-    container_index = current_resource.network.info['Containers'].values.index { |c| c['Name'] == new_resource.container }
-    unless container_index.nil?
+    if attached_container
       converge_by("disconnect #{new_resource.container}") do
         with_retries do
           current_resource.network.disconnect(new_resource.container)
@@ -202,6 +205,11 @@ end
 
 action_class do
   require 'ipaddr'
+
+  def attached_container
+    containers = current_resource.network.info['Containers'] || {}
+    containers[new_resource.container] || containers.values.find { |c| c['Name'] == new_resource.container }
+  end
 
   ######
   # IPAM
@@ -217,7 +225,7 @@ action_class do
     gateways = [] if gateways.empty?
     auxaddrs = [] if auxaddrs.empty?
     if subnets.size < ranges.size || subnets.size < gateways.size
-      raise 'every ip-range or gateway myust have a corresponding subnet'
+      raise 'every ip-range or gateway must have a corresponding subnet'
     end
 
     data = {}
@@ -247,6 +255,7 @@ action_class do
     end
 
     gateways.each do |g|
+      match = false
       subnets.each do |s|
         ok = subnet_matches(s, g)
         next unless ok
@@ -254,7 +263,9 @@ action_class do
           raise "cannot configure multiple gateways (#{g}, #{data[s]['Gateway']}) for the same subnet (#{s})"
         end
         data[s]['Gateway'] = g
+        match = true
       end
+      raise "no matching subnet for gateway #{g}" unless match
     end
 
     auxaddrs.each do |aa|
