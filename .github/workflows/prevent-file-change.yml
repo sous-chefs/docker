@@ -12,6 +12,6 @@ name: prevent-file-change
 
 jobs:
   prevent-file-change:
-    uses: sous-chefs/.github/.github/workflows/prevent-file-change.yml@v9.0.4
+    uses: sous-chefs/.github/.github/workflows/prevent-file-change.yml@v9.0.5
     permissions:
       pull-requests: read
